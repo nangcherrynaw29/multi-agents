@@ -1,0 +1,40 @@
+{
+  "original_job_posting": "\nSenior Python Developer - TechCorp\n\nRequirements:\n- 5+ years Python experience\n- Django or Flask\n- PostgreSQL, Redis\n- Docker, Kubernetes\n- REST API development\n\nLocation: Remote\nSalary: $120k-$160k\n",
+  "original_resume": "\nJohn Doe - Software Engineer\n\nExperience:\n- 6 years Python development\n- Built APIs with Django and Flask\n- Worked with PostgreSQL and Redis\n- Used Docker for deployments\n\nSkills: Python, Django, Flask, PostgreSQL, Redis, Docker, Git\n",
+  "job_analysis": {
+    "job_title": "Senior Python Developer",
+    "company": "TechCorp",
+    "seniority_level": "senior",
+    "required_technical_skills": [
+      "Python",
+      "Django",
+      "Flask",
+      "PostgreSQL",
+      "Redis",
+      "Docker",
+      "Kubernetes",
+      "REST API development"
+    ],
+    "required_soft_skills": [],
+    "key_responsibilities": []
+  },
+  "optimized_resume": {
+    "summary": "Highly experienced Senior Python Developer with 6 years of expertise in designing, developing, and deploying robust applications using Python, Django, and Flask. Proficient in building scalable REST APIs and working with PostgreSQL and Redis, alongside practical experience with Docker for containerized deployments.",
+    "skills_to_emphasize": [
+      "Python",
+      "Django",
+      "Flask",
+      "PostgreSQL",
+      "Redis",
+      "Docker"
+    ],
+    "suggested_additions": [
+      "Include experience with Kubernetes.",
+      "Explicitly mention 'REST API development' instead of just 'Built APIs' to align with job description.",
+      "Add details on architectural design or system design contributions.",
+      "Highlight any experience with CI/CD pipelines or automated deployment strategies.",
+      "Mention any mentorship or team leadership responsibilities.",
+      "If applicable, include experience with cloud platforms (e.g., AWS, GCP, Azure)."
+    ]
+  }
+}
