@@ -5,6 +5,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 import google.generativeai as genai
 from orchestrator import JobApplicationOrchestrator
+from comparison_generator import ComparisonGenerator
 
 # Load environment variables from .env file
 load_dotenv()
@@ -12,7 +13,7 @@ load_dotenv()
 # Configure API
 API_KEY = os.getenv('GOOGLE_API_KEY')
 if not API_KEY:
-    print(" Error: GOOGLE_API_KEY not found in .env file!")
+    print("Error: GOOGLE_API_KEY not found in .env file!")
     print("Please create a .env file with: GOOGLE_API_KEY=your_key_here")
     exit(1)
 
@@ -100,158 +101,198 @@ PROJECTS
 
 
 def save_results(results: dict, output_dir: str = "results"):
-    """Save results to files"""
-    # Create results directory
+    """Save comprehensive results including comparison view"""
     Path(output_dir).mkdir(exist_ok=True)
-
-    # Generate timestamp for unique filename
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
-    # Save as JSON
+    # Save JSON
     json_file = f"{output_dir}/result_{timestamp}.json"
     with open(json_file, 'w', encoding='utf-8') as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
 
-    # Save as readable text
-    txt_file = f"{output_dir}/result_{timestamp}.txt"
+    # Save detailed text report
+    txt_file = f"{output_dir}/result_{timestamp}_detailed.txt"
     with open(txt_file, 'w', encoding='utf-8') as f:
-        f.write("=" * 80 + "\n")
-        f.write("  JOB APPLICATION OPTIMIZATION RESULTS\n")
-        f.write("=" * 80 + "\n\n")
+        f.write(generate_detailed_report(results))
 
-        # Match Score Summary
-        match = results['match_score']
-        f.write("MATCH SCORE SUMMARY\n")
-        f.write("-" * 80 + "\n")
-        f.write(f"Overall Match: {match['match_percentage']}%\n")
-        f.write(f"Matched Skills: {match['matched_count']}/{match['total_required_skills']}\n\n")
+    # Save comparison view
+    comparison_file = f"{output_dir}/result_{timestamp}_comparison.txt"
+    with open(comparison_file, 'w', encoding='utf-8') as f:
+        comparison = ComparisonGenerator.generate_comparison(results)
+        f.write(comparison)
 
-        f.write("Skills You Have:\n")
-        for skill in match['matched_skills']:
-            f.write(f"  - {skill}\n")
+    # Save HTML comparison
+    html_file = f"{output_dir}/result_{timestamp}_comparison.html"
+    with open(html_file, 'w', encoding='utf-8') as f:
+        html = ComparisonGenerator.generate_html_comparison(results)
+        f.write(html)
 
-        f.write("\nSkills to Develop:\n")
-        for skill in match['missing_skills']:
-            f.write(f"  - {skill}\n")
+    return json_file, txt_file, comparison_file, html_file
 
-        f.write("\n" + "=" * 80 + "\n\n")
 
-        # Original Job Posting
-        f.write("ORIGINAL JOB POSTING\n")
-        f.write("-" * 80 + "\n")
-        f.write(results['original_job_posting'])
-        f.write("\n\n" + "=" * 80 + "\n\n")
+def generate_detailed_report(results: dict) -> str:
+    """Generate detailed text report"""
+    lines = []
+    lines.append("=" * 100)
+    lines.append("JOB APPLICATION OPTIMIZATION RESULTS - DETAILED REPORT")
+    lines.append("=" * 100)
+    lines.append("")
 
-        # Job Analysis Agent Results
-        job = results['job_analysis']
-        f.write("JOB ANALYSIS AGENT RESULTS\n")
-        f.write("-" * 80 + "\n")
-        f.write(f"Title: {job['job_title']}\n")
-        f.write(f"Company: {job['company']}\n")
-        f.write(f"Seniority: {job['seniority_level']}\n\n")
+    # Match Score Summary
+    match = results['match_score']
+    lines.append("MATCH SCORE SUMMARY")
+    lines.append("-" * 100)
+    lines.append(f"Overall Match: {match['match_percentage']}% (full matches only)")
+    lines.append(f"Weighted Match: {match['weighted_match_percentage']}% (includes partial matches)")
+    lines.append(f"Full Matches: {match['full_matches']}/{match['total_required_skills']}")
+    lines.append(f"Partial Matches: {match['partial_matches']}")
+    lines.append(f"Missing Skills: {match['missing_count']}")
+    lines.append("")
 
-        f.write("Required Technical Skills:\n")
-        for skill in job['required_technical_skills']:
-            f.write(f"  • {skill}\n")
+    lines.append("Skills Breakdown by Category:")
+    tech = match['technical_match']
+    lines.append(f"  Technical Skills: {tech['matched']}/{tech['total']} ({tech['percentage']}%)")
+    soft = match['soft_skills_match']
+    lines.append(f"  Soft Skills: {soft['matched']}/{soft['total']} ({soft['percentage']}%)")
+    lines.append("")
 
-        f.write("\nRequired Soft Skills:\n")
-        for skill in job['required_soft_skills']:
-            f.write(f"  • {skill}\n")
+    lines.append("MATCHED SKILLS (with evidence):")
+    lines.append("-" * 100)
+    for skill_match in match['matched_skills']:
+        lines.append(f"* {skill_match['skill']}")
+        lines.append(f"  Evidence: {skill_match['evidence']}")
+        lines.append("")
 
-        f.write("\nKey Responsibilities:\n")
-        for resp in job['key_responsibilities']:
-            f.write(f"  • {resp}\n")
+    if match['partial_match_details']:
+        lines.append("PARTIAL MATCHES:")
+        lines.append("-" * 100)
+        for partial in match['partial_match_details']:
+            lines.append(f"* {partial['skill']} - {partial['reason']}")
+        lines.append("")
 
-        f.write("\n" + "=" * 80 + "\n\n")
+    lines.append("MISSING SKILLS:")
+    lines.append("-" * 100)
+    for skill in match['missing_skills']:
+        lines.append(f"* {skill}")
+    lines.append("")
+    lines.append("=" * 100)
+    lines.append("")
 
-        # Original Resume
-        f.write(" ORIGINAL RESUME\n")
-        f.write("-" * 80 + "\n")
-        f.write(results['original_resume'])
-        f.write("\n\n" + "=" * 80 + "\n\n")
+    # Job Analysis
+    job = results['job_analysis']
+    lines.append("JOB ANALYSIS")
+    lines.append("-" * 100)
+    lines.append(f"Title: {job['job_title']}")
+    lines.append(f"Company: {job['company']}")
+    lines.append(f"Seniority: {job['seniority_level']}")
+    lines.append("")
 
-        # Resume Optimizer Agent Results
-        opt = results['optimized_resume']
-        f.write(" RESUME OPTIMIZER AGENT RESULTS\n")
-        f.write("-" * 80 + "\n\n")
+    lines.append("Required Technical Skills:")
+    for skill in job['required_technical_skills']:
+        lines.append(f"  * {skill}")
+    lines.append("")
 
-        f.write("Optimized Summary:\n")
-        f.write(opt['summary'] + "\n\n")
+    lines.append("Required Soft Skills:")
+    for skill in job['required_soft_skills']:
+        lines.append(f"  * {skill}")
+    lines.append("")
 
-        f.write("Skills to Emphasize:\n")
-        for skill in opt['skills_to_emphasize']:
-            f.write(f"  • {skill}\n")
+    lines.append("Key Responsibilities:")
+    for resp in job['key_responsibilities']:
+        lines.append(f"  * {resp}")
+    lines.append("")
+    lines.append("=" * 100)
+    lines.append("")
 
-        f.write("\nSuggested Additions:\n")
-        for suggestion in opt['suggested_additions']:
-            f.write(f"  • {suggestion}\n")
+    # Resume Optimization
+    opt = results['optimized_resume']
+    lines.append("RESUME OPTIMIZATION")
+    lines.append("-" * 100)
+    lines.append("Optimized Summary:")
+    lines.append(opt['summary'])
+    lines.append("")
 
-        f.write("\n" + "=" * 80 + "\n\n")
+    lines.append("Skills to Emphasize:")
+    for skill in opt['skills_to_emphasize']:
+        lines.append(f"  * {skill}")
+    lines.append("")
 
-        # Cover Letter Agent Results
-        cover = results['cover_letter']
-        f.write("COVER LETTER AGENT RESULTS\n")
-        f.write("-" * 80 + "\n\n")
-        f.write(cover['cover_letter'])
-        f.write(f"\n\nWord Count: {cover['word_count']}")
-        f.write(f"\nTone: {cover['tone']}")
-        f.write("\n\nKey Points Highlighted:\n")
-        for point in cover['key_points_highlighted']:
-            f.write(f"  - {point}\n")
+    lines.append("Suggested Additions:")
+    for suggestion in opt['suggested_additions']:
+        lines.append(f"  * {suggestion}")
+    lines.append("")
+    lines.append("=" * 100)
+    lines.append("")
 
-        f.write("\n" + "=" * 80 + "\n\n")
+    # Cover Letter
+    cover = results['cover_letter']
+    lines.append("COVER LETTER")
+    lines.append("-" * 100)
+    lines.append(cover['cover_letter'])
+    lines.append("")
+    lines.append(f"Word Count: {cover['word_count']}")
+    lines.append(f"Tone: {cover['tone']}")
+    lines.append("")
+    lines.append("Key Points Highlighted:")
+    for point in cover['key_points_highlighted']:
+        lines.append(f"  * {point}")
+    lines.append("")
+    lines.append("=" * 100)
+    lines.append("")
 
-        # Interview Prep Agent Results
-        interview = results['interview_prep']
-        f.write("INTERVIEW PREP AGENT RESULTS\n")
-        f.write("-" * 80 + "\n\n")
+    # Interview Prep
+    interview = results['interview_prep']
+    lines.append("INTERVIEW PREPARATION")
+    lines.append("-" * 100)
+    lines.append("")
 
-        f.write("TECHNICAL QUESTIONS:\n")
-        f.write("-" * 80 + "\n")
-        for i, q in enumerate(interview['technical_questions'], 1):
-            f.write(f"\nQ{i}: {q['question']}\n")
-            f.write(f"Suggested Answer: {q['suggested_answer']}\n")
-            f.write("Key Points:\n")
-            for point in q['key_points']:
-                f.write(f"  - {point}\n")
+    lines.append("TECHNICAL QUESTIONS:")
+    lines.append("-" * 80)
+    for i, q in enumerate(interview['technical_questions'], 1):
+        lines.append(f"\nQ{i}: {q['question']}")
+        lines.append(f"Suggested Answer: {q['suggested_answer']}")
+        lines.append("Key Points:")
+        for point in q['key_points']:
+            lines.append(f"  * {point}")
+    lines.append("")
 
-        f.write("\n" + "-" * 80 + "\n")
-        f.write("BEHAVIORAL QUESTIONS:\n")
-        f.write("-" * 80 + "\n")
-        for i, q in enumerate(interview['behavioral_questions'], 1):
-            f.write(f"\nQ{i}: {q['question']}\n")
-            f.write(f"Suggested Answer: {q['suggested_answer']}\n")
-            f.write("Key Points:\n")
-            for point in q['key_points']:
-                f.write(f"  - {point}\n")
+    lines.append("BEHAVIORAL QUESTIONS:")
+    lines.append("-" * 80)
+    for i, q in enumerate(interview['behavioral_questions'], 1):
+        lines.append(f"\nQ{i}: {q['question']}")
+        lines.append(f"Suggested Answer: {q['suggested_answer']}")
+        lines.append("Key Points:")
+        for point in q['key_points']:
+            lines.append(f"  * {point}")
+    lines.append("")
 
-        f.write("\n" + "-" * 80 + "\n")
-        f.write("ROLE-SPECIFIC QUESTIONS:\n")
-        f.write("-" * 80 + "\n")
-        for i, q in enumerate(interview['role_specific_questions'], 1):
-            f.write(f"\nQ{i}: {q['question']}\n")
-            f.write(f"Suggested Answer: {q['suggested_answer']}\n")
-            f.write("Key Points:\n")
-            for point in q['key_points']:
-                f.write(f"  - {point}\n")
+    lines.append("ROLE-SPECIFIC QUESTIONS:")
+    lines.append("-" * 80)
+    for i, q in enumerate(interview['role_specific_questions'], 1):
+        lines.append(f"\nQ{i}: {q['question']}")
+        lines.append(f"Suggested Answer: {q['suggested_answer']}")
+        lines.append("Key Points:")
+        for point in q['key_points']:
+            lines.append(f"  * {point}")
+    lines.append("")
 
-        f.write("\n" + "-" * 80 + "\n")
-        f.write("QUESTIONS TO ASK THE INTERVIEWER:\n")
-        f.write("-" * 80 + "\n")
-        for i, q in enumerate(interview['questions_to_ask'], 1):
-            f.write(f"{i}. {q}\n")
+    lines.append("QUESTIONS TO ASK INTERVIEWER:")
+    lines.append("-" * 80)
+    for i, q in enumerate(interview['questions_to_ask'], 1):
+        lines.append(f"{i}. {q}")
+    lines.append("")
 
-        f.write("\n" + "-" * 80 + "\n")
-        f.write("STRENGTHS TO EMPHASIZE:\n")
-        f.write("-" * 80 + "\n")
-        for i, strength in enumerate(interview['strengths_to_emphasize'], 1):
-            f.write(f"{i}. {strength}\n")
+    lines.append("STRENGTHS TO EMPHASIZE:")
+    lines.append("-" * 80)
+    for i, strength in enumerate(interview['strengths_to_emphasize'], 1):
+        lines.append(f"{i}. {strength}")
+    lines.append("")
 
-        f.write("\n" + "=" * 80 + "\n")
-        f.write(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
-        f.write("=" * 80 + "\n")
+    lines.append("=" * 100)
+    lines.append(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    lines.append("=" * 100)
 
-    return json_file, txt_file
+    return "\n".join(lines)
 
 
 def main():
@@ -274,47 +315,51 @@ def main():
 
         # Match Score
         match = results['match_score']
-        print(f"\nMatch Score: {match['match_percentage']}%")
-        print(f"   Matched: {match['matched_count']}/{match['total_required_skills']} skills")
+        print(f"\nMatch Score: {match['match_percentage']}% (full)")
+        print(f"Weighted Match: {match['weighted_match_percentage']}%")
+        print(f"Matched Skills: {match['full_matches']}/{match['total_required_skills']}")
+        print(f"Partial Matches: {match['partial_matches']}")
 
         # Job Info
         job = results['job_analysis']
-        print(f"\n Job: {job['job_title']}")
-        print(f"   Company: {job['company']}")
-        print(f"   Level: {job['seniority_level']}")
+        print(f"\nJob: {job['job_title']}")
+        print(f"Company: {job['company']}")
+        print(f"Level: {job['seniority_level']}")
 
         # Optimizations
         opt = results['optimized_resume']
         print(f"\nResume: {len(opt['skills_to_emphasize'])} skills to emphasize")
-        print(f"   {len(opt['suggested_additions'])} suggestions")
+        print(f"Suggestions: {len(opt['suggested_additions'])} additions")
 
         # Cover Letter
         cover = results['cover_letter']
         print(f"\nCover Letter: {cover['word_count']} words")
-        print(f"   Tone: {cover['tone']}")
+        print(f"Tone: {cover['tone']}")
 
         # Interview Prep
         interview = results['interview_prep']
         total_questions = (
-                len(interview['technical_questions']) +
-                len(interview['behavioral_questions']) +
-                len(interview['role_specific_questions'])
+            len(interview['technical_questions']) +
+            len(interview['behavioral_questions']) +
+            len(interview['role_specific_questions'])
         )
         print(f"\nInterview Prep: {total_questions} questions prepared")
-        print(f"   {len(interview['questions_to_ask'])} questions to ask")
-        print(f"   {len(interview['strengths_to_emphasize'])} strengths identified")
+        print(f"Questions to ask: {len(interview['questions_to_ask'])}")
+        print(f"Strengths identified: {len(interview['strengths_to_emphasize'])}")
 
         # Save results
-        print("\n Saving results...")
-        json_file, txt_file = save_results(results)
+        print("\nSaving results...")
+        json_file, txt_file, comparison_file, html_file = save_results(results)
 
-        print(f"\n Results saved:")
-        print(f"    JSON: {json_file}")
-        print(f"    Text: {txt_file}")
-        print("\n Done!\n")
+        print(f"\nResults saved:")
+        print(f"  JSON: {json_file}")
+        print(f"  Detailed: {txt_file}")
+        print(f"  Comparison: {comparison_file}")
+        print(f"  HTML: {html_file}")
+        print("\nDone! Application optimized and ready to submit.\n")
 
     except Exception as e:
-        print(f"\n Error: {e}\n")
+        print(f"\nError: {e}\n")
         raise
 
 
