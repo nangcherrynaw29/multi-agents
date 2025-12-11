@@ -119,15 +119,32 @@ def save_results(results: dict, output_dir: str = "results"):
         f.write("  JOB APPLICATION OPTIMIZATION RESULTS\n")
         f.write("=" * 80 + "\n\n")
 
+        # Match Score Summary
+        match = results['match_score']
+        f.write("MATCH SCORE SUMMARY\n")
+        f.write("-" * 80 + "\n")
+        f.write(f"Overall Match: {match['match_percentage']}%\n")
+        f.write(f"Matched Skills: {match['matched_count']}/{match['total_required_skills']}\n\n")
+
+        f.write("Skills You Have:\n")
+        for skill in match['matched_skills']:
+            f.write(f"  - {skill}\n")
+
+        f.write("\nSkills to Develop:\n")
+        for skill in match['missing_skills']:
+            f.write(f"  - {skill}\n")
+
+        f.write("\n" + "=" * 80 + "\n\n")
+
         # Original Job Posting
-        f.write(" ORIGINAL JOB POSTING\n")
+        f.write("ORIGINAL JOB POSTING\n")
         f.write("-" * 80 + "\n")
         f.write(results['original_job_posting'])
         f.write("\n\n" + "=" * 80 + "\n\n")
 
         # Job Analysis Agent Results
         job = results['job_analysis']
-        f.write(" JOB ANALYSIS AGENT RESULTS\n")
+        f.write("JOB ANALYSIS AGENT RESULTS\n")
         f.write("-" * 80 + "\n")
         f.write(f"Title: {job['job_title']}\n")
         f.write(f"Company: {job['company']}\n")
@@ -169,6 +186,67 @@ def save_results(results: dict, output_dir: str = "results"):
         for suggestion in opt['suggested_additions']:
             f.write(f"  • {suggestion}\n")
 
+        f.write("\n" + "=" * 80 + "\n\n")
+
+        # Cover Letter Agent Results
+        cover = results['cover_letter']
+        f.write("COVER LETTER AGENT RESULTS\n")
+        f.write("-" * 80 + "\n\n")
+        f.write(cover['cover_letter'])
+        f.write(f"\n\nWord Count: {cover['word_count']}")
+        f.write(f"\nTone: {cover['tone']}")
+        f.write("\n\nKey Points Highlighted:\n")
+        for point in cover['key_points_highlighted']:
+            f.write(f"  - {point}\n")
+
+        f.write("\n" + "=" * 80 + "\n\n")
+
+        # Interview Prep Agent Results
+        interview = results['interview_prep']
+        f.write("INTERVIEW PREP AGENT RESULTS\n")
+        f.write("-" * 80 + "\n\n")
+
+        f.write("TECHNICAL QUESTIONS:\n")
+        f.write("-" * 80 + "\n")
+        for i, q in enumerate(interview['technical_questions'], 1):
+            f.write(f"\nQ{i}: {q['question']}\n")
+            f.write(f"Suggested Answer: {q['suggested_answer']}\n")
+            f.write("Key Points:\n")
+            for point in q['key_points']:
+                f.write(f"  - {point}\n")
+
+        f.write("\n" + "-" * 80 + "\n")
+        f.write("BEHAVIORAL QUESTIONS:\n")
+        f.write("-" * 80 + "\n")
+        for i, q in enumerate(interview['behavioral_questions'], 1):
+            f.write(f"\nQ{i}: {q['question']}\n")
+            f.write(f"Suggested Answer: {q['suggested_answer']}\n")
+            f.write("Key Points:\n")
+            for point in q['key_points']:
+                f.write(f"  - {point}\n")
+
+        f.write("\n" + "-" * 80 + "\n")
+        f.write("ROLE-SPECIFIC QUESTIONS:\n")
+        f.write("-" * 80 + "\n")
+        for i, q in enumerate(interview['role_specific_questions'], 1):
+            f.write(f"\nQ{i}: {q['question']}\n")
+            f.write(f"Suggested Answer: {q['suggested_answer']}\n")
+            f.write("Key Points:\n")
+            for point in q['key_points']:
+                f.write(f"  - {point}\n")
+
+        f.write("\n" + "-" * 80 + "\n")
+        f.write("QUESTIONS TO ASK THE INTERVIEWER:\n")
+        f.write("-" * 80 + "\n")
+        for i, q in enumerate(interview['questions_to_ask'], 1):
+            f.write(f"{i}. {q}\n")
+
+        f.write("\n" + "-" * 80 + "\n")
+        f.write("STRENGTHS TO EMPHASIZE:\n")
+        f.write("-" * 80 + "\n")
+        for i, strength in enumerate(interview['strengths_to_emphasize'], 1):
+            f.write(f"{i}. {strength}\n")
+
         f.write("\n" + "=" * 80 + "\n")
         f.write(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
         f.write("=" * 80 + "\n")
@@ -179,6 +257,7 @@ def save_results(results: dict, output_dir: str = "results"):
 def main():
     print("\n" + "=" * 60)
     print("  Job Application Optimizer")
+    print("  Multi-Agent System with 4 Specialized Agents")
     print("=" * 60)
 
     orchestrator = JobApplicationOrchestrator()
@@ -190,18 +269,40 @@ def main():
         )
 
         print("\n" + "=" * 60)
-        print("  RESULTS")
+        print("  RESULTS SUMMARY")
         print("=" * 60)
 
+        # Match Score
+        match = results['match_score']
+        print(f"\nMatch Score: {match['match_percentage']}%")
+        print(f"   Matched: {match['matched_count']}/{match['total_required_skills']} skills")
+
+        # Job Info
         job = results['job_analysis']
         print(f"\n Job: {job['job_title']}")
         print(f"   Company: {job['company']}")
-        print(f"   Skills: {', '.join(job['required_technical_skills'][:3])}")
+        print(f"   Level: {job['seniority_level']}")
 
+        # Optimizations
         opt = results['optimized_resume']
-        print(f"\n Optimized Summary:")
-        print(f"   {opt['summary'][:100]}...")
-        print(f"\n   Skills to Emphasize: {', '.join(opt['skills_to_emphasize'][:3])}")
+        print(f"\nResume: {len(opt['skills_to_emphasize'])} skills to emphasize")
+        print(f"   {len(opt['suggested_additions'])} suggestions")
+
+        # Cover Letter
+        cover = results['cover_letter']
+        print(f"\nCover Letter: {cover['word_count']} words")
+        print(f"   Tone: {cover['tone']}")
+
+        # Interview Prep
+        interview = results['interview_prep']
+        total_questions = (
+                len(interview['technical_questions']) +
+                len(interview['behavioral_questions']) +
+                len(interview['role_specific_questions'])
+        )
+        print(f"\nInterview Prep: {total_questions} questions prepared")
+        print(f"   {len(interview['questions_to_ask'])} questions to ask")
+        print(f"   {len(interview['strengths_to_emphasize'])} strengths identified")
 
         # Save results
         print("\n Saving results...")
