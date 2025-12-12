@@ -15,7 +15,7 @@ class BaseAgent(ABC):
     def __init__(self, name: str, role: str):
         self.name = name
         self.role = role
-        self.model = genai.GenerativeModel('models/gemini-2.0-flash-001')
+        self.model = genai.GenerativeModel('models/gemini-2.5-flash')
         print(f" {name} initialized")
 
     def estimate_tokens(self, text: str) -> int:

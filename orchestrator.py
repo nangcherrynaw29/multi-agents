@@ -25,7 +25,7 @@ class JobApplicationOrchestrator:
         # Agent 1: Analyze job posting
         print("\n[1/5] Analyzing job posting...")
         job_result = self.job_analyzer.run({"job_posting": job_posting})
-        print("      ✓ Job analysis complete")
+        print("      Job analysis complete")
 
         # Calculate detailed match score with advanced algorithm
         print("\n[2/5] Calculating detailed match score...")
