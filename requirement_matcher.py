@@ -1,4 +1,6 @@
+#requirement_matcher.py
 import re
+
 from typing import Dict, List, Tuple
 
 
@@ -78,15 +80,27 @@ class RequirementMatcher:
         return False, ""
 
     def _find_evidence(self, skill: str, text: str) -> str:
-        """Find the sentence in text that mentions the skill"""
-        sentences = text.split('.')
+        """Find a concise sentence that mentions the skill"""
         skill_lower = skill.lower()
 
-        for sentence in sentences:
-            if skill_lower in sentence.lower():
-                return sentence.strip()[:100] + "..."
+        # Split on newlines and bullets to get individual lines
+        lines = re.split(r'\n|•', text)
 
-        return ""
+        for line in lines:
+            line = line.strip()
+            if skill_lower in line.lower() and len(line) > 10:
+                # Truncate if too long
+                if len(line) > 150:
+                    # Try to break at a natural point
+                    truncated = line[:150]
+                    last_space = truncated.rfind(' ')
+                    if last_space > 100:
+                        line = truncated[:last_space] + '...'
+                    else:
+                        line = truncated + '...'
+                return line
+
+        return f"Found: {skill}"
 
     def calculate_detailed_match(self, job_analysis: dict, resume: str) -> dict:
         """
@@ -111,13 +125,26 @@ class RequirementMatcher:
             else:
                 # Check for partial matches (e.g., "Python" when "Python programming" required)
                 skill_words = set(skill.lower().split())
+                # Remove common stop words
+                stop_words = {'and', 'or', 'the', 'a', 'an', 'in', 'on', 'at', 'to', 'for', 'of', 'with'}
+                skill_words = skill_words - stop_words
+
                 resume_lower = resume.lower()
 
-                matched_words = sum(1 for word in skill_words if word in resume_lower)
-                if matched_words > 0 and matched_words < len(skill_words):
+                # Find which words are present
+                found_words = [word for word in skill_words if word in resume_lower]
+                missing_words = [word for word in skill_words if word not in resume_lower]
+
+                if found_words:
+                    # Get evidence for the found words
+                    evidence = self._find_evidence(found_words[0], resume)
+
                     partial_matches.append({
                         'skill': skill,
-                        'reason': f"Partial match ({matched_words}/{len(skill_words)} words)"
+                        'evidence': evidence,
+                        'found_keywords': found_words,
+                        'missing_keywords': missing_words,
+                        'reason': f"Found {len(found_words)}/{len(skill_words)} key terms: {', '.join(found_words[:3])}"
                     })
                 else:
                     missing_skills.append(skill)
