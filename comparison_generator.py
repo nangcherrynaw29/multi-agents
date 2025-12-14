@@ -65,22 +65,20 @@ class ComparisonGenerator:
 
         # Resume Summary Comparison
         comparison.append("=" * 100)
-        comparison.append("RESUME SUMMARY: BEFORE vs AFTER")
+        comparison.append("RESUME: BEFORE vs AFTER")
         comparison.append("=" * 100)
         comparison.append("")
 
-        # Extract original summary from resume
         original_resume = results['original_resume']
-        original_summary = ComparisonGenerator._extract_summary(original_resume)
 
         optimized = results['optimized_resume']
 
-        comparison.append("BEFORE:")
+        comparison.append("ORIGINAL RESUME:")
         comparison.append("-" * 100)
-        comparison.append(original_summary)
+        comparison.append(original_resume[:1000] + "..." if len(original_resume) > 1000 else original_resume)
         comparison.append("")
 
-        comparison.append("AFTER (Optimized for this role):")
+        comparison.append("OPTIMIZED SUMMARY:")
         comparison.append("-" * 100)
         comparison.append(optimized['summary'])
         comparison.append("")
@@ -109,6 +107,13 @@ class ComparisonGenerator:
         for i, suggestion in enumerate(optimized['suggested_additions'], 1):
             comparison.append(f"{i}. {suggestion}")
         comparison.append("")
+
+        # Example of New Resume Section
+        if 'example_resume' in optimized and optimized['example_resume']:
+            comparison.append("EXAMPLE OF OPTIMIZED RESUME:")
+            comparison.append("-" * 100)
+            comparison.append(optimized['example_resume'])
+            comparison.append("")
 
         # Cover Letter Preview
         comparison.append("=" * 100)
@@ -170,26 +175,24 @@ class ComparisonGenerator:
         return "\n".join(comparison)
 
     @staticmethod
-    def _extract_summary(resume: str) -> str:
-        """Extract the summary section from original resume"""
-        lines = resume.split('\n')
-        summary_lines = []
-        in_summary = False
-
-        for line in lines:
-            line_upper = line.strip().upper()
-            if 'SUMMARY' in line_upper:
-                in_summary = True
-                continue
-            elif in_summary:
-                if line.strip() and not any(keyword in line_upper for keyword in
-                                            ['EDUCATION', 'EXPERIENCE', 'SKILLS', 'PROJECTS']):
-                    summary_lines.append(line.strip())
-                elif any(keyword in line_upper for keyword in
-                         ['EDUCATION', 'EXPERIENCE', 'SKILLS', 'PROJECTS']):
-                    break
-
-        return ' '.join(summary_lines) if summary_lines else "No summary found in original resume"
+    def _clean_markdown(text: str) -> str:
+        """Remove markdown formatting and return plain text"""
+        import re
+        # Remove markdown bold
+        text = re.sub(r'\*\*(.+?)\*\*', r'\1', text)
+        text = re.sub(r'__(.+?)__', r'\1', text)
+        # Remove markdown italic
+        text = re.sub(r'\*(.+?)\*', r'\1', text)
+        text = re.sub(r'_(.+?)_', r'\1', text)
+        # Remove markdown headers
+        text = re.sub(r'^#+\s+', '', text, flags=re.MULTILINE)
+        # Remove markdown lists
+        text = re.sub(r'^\s*[-*+]\s+', '', text, flags=re.MULTILINE)
+        text = re.sub(r'^\s*\d+\.\s+', '', text, flags=re.MULTILINE)
+        # Remove markdown code blocks
+        text = re.sub(r'```[\s\S]*?```', '', text)
+        text = re.sub(r'`(.+?)`', r'\1', text)
+        return text.strip()
 
     @staticmethod
     def generate_html_comparison(results: Dict[str, Any]) -> str:
@@ -199,11 +202,14 @@ class ComparisonGenerator:
         optimized = results['optimized_resume']
         cover = results['cover_letter']
         interview = results['interview_prep']
-        original_summary = ComparisonGenerator._extract_summary(results['original_resume'])
+        original_resume = results['original_resume']
 
         total_qs = (len(interview['technical_questions']) +
                     len(interview['behavioral_questions']) +
                     len(interview['role_specific_questions']))
+
+        # Clean markdown from strengths
+        strengths_plain = [ComparisonGenerator._clean_markdown(s) for s in interview['strengths_to_emphasize']]
 
         html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -312,6 +318,56 @@ class ComparisonGenerator:
             margin-bottom: 20px;
             padding-bottom: 10px;
             border-bottom: 3px solid #667eea;
+        }}
+
+        .job-analysis {{
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }}
+
+        .job-analysis h3 {{
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }}
+
+        .job-analysis-grid {{
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }}
+
+        .job-detail-box {{
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 3px solid #667eea;
+        }}
+
+        .job-detail-box h4 {{
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }}
+
+        .job-detail-box ul {{
+            list-style: none;
+            padding: 0;
+        }}
+
+        .job-detail-box li {{
+            padding: 5px 0;
+            color: #555;
+        }}
+
+        .job-detail-box li:before {{
+            content: "• ";
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 5px;
         }}
 
         .comparison {{
@@ -449,12 +505,28 @@ class ComparisonGenerator:
             border-bottom: none;
         }}
 
+        .resume-preview {{
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }}
+
         @media (max-width: 768px) {{
             .comparison {{
                 grid-template-columns: 1fr;
             }}
 
             .stats-grid {{
+                grid-template-columns: 1fr;
+            }}
+
+            .job-analysis-grid {{
                 grid-template-columns: 1fr;
             }}
         }}
@@ -468,6 +540,43 @@ class ComparisonGenerator:
         </div>
 
         <div class="content">
+            <!-- Job Analysis Section -->
+            <div class="section">
+                <h2 class="section-title">Job Analysis</h2>
+                <div class="job-analysis">
+                    <div style="margin-bottom: 20px;">
+                        <h3>Position Details</h3>
+                        <p><strong>Job Title:</strong> {job['job_title']}</p>
+                        <p><strong>Company:</strong> {job['company']}</p>
+                        <p><strong>Seniority Level:</strong> {job['seniority_level']}</p>
+                    </div>
+
+                    <div class="job-analysis-grid">
+                        <div class="job-detail-box">
+                            <h4>Required Technical Skills</h4>
+                            <ul>
+                                {''.join(f'<li>{skill}</li>' for skill in job['required_technical_skills'])}
+                            </ul>
+                        </div>
+
+                        <div class="job-detail-box">
+                            <h4>Required Soft Skills</h4>
+                            <ul>
+                                {''.join(f'<li>{skill}</li>' for skill in job['required_soft_skills'])}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px;">
+                        <h4 style="color: #667eea; margin-bottom: 10px;">Key Responsibilities</h4>
+                        <ul style="list-style: none; padding: 0;">
+                            {''.join(f'<li style="padding: 5px 0; color: #555;"><span style="color: #667eea; margin-right: 5px;">•</span>{resp}</li>' for resp in job['key_responsibilities'])}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Match Score -->
             <div class="score-card">
                 <div class="score-label">Overall Match Score</div>
                 <div class="score-number">{match['weighted_match_percentage']}%</div>
@@ -493,6 +602,7 @@ class ComparisonGenerator:
                 </div>
             </div>
 
+            <!-- Skills Analysis -->
             <div class="section">
                 <h2 class="section-title">Skills Analysis</h2>
 
@@ -512,16 +622,20 @@ class ComparisonGenerator:
                 </ul>
             </div>
 
+            <!-- Resume Optimization -->
             <div class="section">
-                <h2 class="section-title">Resume Summary: Before vs After</h2>
+                <h2 class="section-title">Resume: Before vs After</h2>
                 <div class="comparison">
                     <div class="before">
-                        <h3>Before Optimization</h3>
-                        <p>{original_summary}</p>
+                        <h3>Original Resume</h3>
+                        <div class="resume-preview">{original_resume[:1000] + '...' if len(original_resume) > 1000 else original_resume}</div>
                     </div>
                     <div class="after">
-                        <h3>After Optimization</h3>
+                        <h3>Optimized Summary</h3>
                         <p>{optimized['summary']}</p>
+
+                        {f'''<h4 style="margin-top: 20px;">Example Optimized Resume:</h4>
+                        <div class="resume-preview" style="max-height: 300px;">{optimized['example_resume']}</div>''' if 'example_resume' in optimized and optimized['example_resume'] else ''}
                     </div>
                 </div>
 
@@ -529,8 +643,14 @@ class ComparisonGenerator:
                 <div style="display: flex; flex-wrap: wrap; gap: 10px;">
                     {''.join(f'<span class="badge badge-info">{skill}</span>' for skill in optimized['skills_to_emphasize'])}
                 </div>
+
+                <h3 style="margin: 30px 0 15px 0;">Suggested Additions</h3>
+                <ul class="skill-list">
+                    {''.join(f'<li>{suggestion}</li>' for suggestion in optimized['suggested_additions'])}
+                </ul>
             </div>
 
+            <!-- Cover Letter -->
             <div class="section">
                 <h2 class="section-title">Cover Letter</h2>
                 <div style="text-align: center; margin: 20px 0;">
@@ -540,6 +660,7 @@ class ComparisonGenerator:
                 <div class="cover-letter">{cover['cover_letter']}</div>
             </div>
 
+            <!-- Interview Preparation -->
             <div class="section">
                 <h2 class="section-title">Interview Preparation</h2>
                 <p style="margin-bottom: 20px;">We've prepared {total_qs} likely interview questions with suggested answers based on your experience.</p>
@@ -573,12 +694,13 @@ class ComparisonGenerator:
                     {''.join(f'<li>{q}</li>' for q in interview['questions_to_ask'])}
                 </ul>
 
-                <h3 style="margin: 30px 0 15px 0;">Key Strengths to Emphasize <span class="badge badge-success">{len(interview['strengths_to_emphasize'])}</span></h3>
+                <h3 style="margin: 30px 0 15px 0;">Key Strengths to Emphasize <span class="badge badge-success">{len(strengths_plain)}</span></h3>
                 <ul class="skill-list">
-                    {''.join(f'<li>{strength}</li>' for strength in interview['strengths_to_emphasize'])}
+                    {''.join(f'<li>{strength}</li>' for strength in strengths_plain)}
                 </ul>
             </div>
 
+            <!-- Summary -->
             <div class="summary-box">
                 <h2>Summary: Value Delivered</h2>
                 <div class="summary-item">

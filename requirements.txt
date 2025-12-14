@@ -1,3 +1,6 @@
 google~=3.0.0 #we are using google.generativeai for Gemini API calls.
 protobuf~=5.29.5 #google.generativeai depends on protobuf for data serialization
 python-dotenv~=1.2.1
+flask==3.0.0
+google-generativeai==0.3.2
+Werkzeug==3.0.1

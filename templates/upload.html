@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Application Optimizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .card-header svg {
+            margin-right: 15px;
+            color: #667eea;
+        }
+
+        .card-header h2 {
+            font-size: 1.8em;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .job-description {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .job-description-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .job-description-header label {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .btn-remove {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .btn-remove:hover {
+            background: #c82333;
+        }
+
+        .btn-add {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-add:hover {
+            background: #5568d3;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 700;
+            transition: transform 0.2s, box-shadow 0.3s;
+            margin-top: 30px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-submit:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .result-card h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .result-card p {
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .match-score {
+            font-size: 3em;
+            font-weight: 700;
+            color: #667eea;
+            margin: 15px 0;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-view, .btn-download {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .btn-view {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #5568d3;
+        }
+
+        .btn-download {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #218838;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .help-text {
+            font-size: 14px;
+            color: #666;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Job Application Optimizer</h1>
+            <p>Upload your resume and job descriptions to get AI-powered optimization</p>
+        </div>
+
+        <div id="upload-section">
+            <div class="card">
+                <div class="card-header">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    <h2>Your Resume</h2>
+                </div>
+                <div class="form-group">
+                    <textarea id="resume" rows="12" placeholder="Paste your complete resume here...
+
+Include all sections:
+- Professional Summary
+- Work Experience
+- Education
+- Skills
+- Projects/Achievements"></textarea>
+                    <div class="help-text">Include all sections for best results. The more detailed, the better!</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                    </svg>
+                    <h2>Job Descriptions</h2>
+                </div>
+
+                <div id="job-descriptions-container"></div>
+
+                <button class="btn-add" onclick="addJobDescription()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Add Another Job Description
+                </button>
+                <div class="help-text" style="margin-top: 10px;">You can add up to 5 job descriptions for comparison</div>
+            </div>
+
+            <div id="error-message" class="alert alert-error hidden">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <span id="error-text"></span>
+            </div>
+
+            <button class="btn-submit" onclick="processApplications()">
+                Optimize Applications
+            </button>
+        </div>
+
+        <div id="loading-section" class="card hidden">
+            <div class="loading">
+                <div class="spinner"></div>
+                <h2>Processing Your Applications...</h2>
+                <p id="loading-text">Analyzing resume and job descriptions with AI...</p>
+            </div>
+        </div>
+
+        <div id="results-section" class="hidden">
+            <div class="card">
+                <div class="card-header">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                    </svg>
+                    <h2>Optimization Results</h2>
+                </div>
+                <div id="results-container" class="results-container"></div>
+                <button class="btn-submit" onclick="resetForm()" style="margin-top: 20px;">
+                    Start New Application
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let jobCount = 0;
+
+        function addJobDescription() {
+            if (jobCount >= 5) {
+                showError('Maximum 5 job descriptions allowed');
+                return;
+            }
+
+            jobCount++;
+            const container = document.getElementById('job-descriptions-container');
+            const jobDiv = document.createElement('div');
+            jobDiv.className = 'job-description';
+            jobDiv.id = `job-${jobCount}`;
+            jobDiv.innerHTML = `
+                <div class="job-description-header">
+                    <label>Job Description ${jobCount}</label>
+                    ${jobCount > 1 ? `<button class="btn-remove" onclick="removeJobDescription(${jobCount})">Remove</button>` : ''}
+                </div>
+                <textarea id="job-textarea-${jobCount}" rows="10" placeholder="Paste job description here...
+
+Include:
+- Job title and company
+- Required skills and qualifications
+- Responsibilities
+- Experience requirements"></textarea>
+            `;
+            container.appendChild(jobDiv);
+        }
+
+        function removeJobDescription(id) {
+            const element = document.getElementById(`job-${id}`);
+            if (element) {
+                element.remove();
+                jobCount--;
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            const errorText = document.getElementById('error-text');
+            errorText.textContent = message;
+            errorDiv.classList.remove('hidden');
+            setTimeout(() => errorDiv.classList.add('hidden'), 5000);
+        }
+
+        async function processApplications() {
+            const resume = document.getElementById('resume').value.trim();
+
+            if (!resume) {
+                showError('Please enter your resume');
+                return;
+            }
+
+            const jobDescriptions = [];
+            for (let i = 1; i <= jobCount; i++) {
+                const textarea = document.getElementById(`job-textarea-${i}`);
+                if (textarea) {
+                    const value = textarea.value.trim();
+                    if (value) {
+                        jobDescriptions.push(value);
+                    }
+                }
+            }
+
+            if (jobDescriptions.length === 0) {
+                showError('Please enter at least one job description');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('upload-section').classList.add('hidden');
+            document.getElementById('loading-section').classList.remove('hidden');
+
+            try {
+                const response = await fetch('/process', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        resume: resume,
+                        job_descriptions: jobDescriptions
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Processing failed');
+                }
+
+                displayResults(data.results);
+            } catch (error) {
+                console.error('Error:', error);
+                showError(error.message);
+                document.getElementById('loading-section').classList.add('hidden');
+                document.getElementById('upload-section').classList.remove('hidden');
+            }
+        }
+
+        function displayResults(results) {
+            document.getElementById('loading-section').classList.add('hidden');
+            document.getElementById('results-section').classList.remove('hidden');
+
+            const container = document.getElementById('results-container');
+            container.innerHTML = '';
+
+            results.forEach(result => {
+                if (result.error) {
+                    const errorCard = document.createElement('div');
+                    errorCard.className = 'result-card';
+                    errorCard.style.borderLeft = '4px solid #dc3545';
+                    errorCard.innerHTML = `
+                        <h3>${result.job_title}</h3>
+                        <p style="color: #dc3545;">Error: ${result.error}</p>
+                    `;
+                    container.appendChild(errorCard);
+                } else {
+                    const card = document.createElement('div');
+                    card.className = 'result-card';
+                    card.innerHTML = `
+                        <h3>${result.job_title}</h3>
+                        <p>${result.company}</p>
+                        <div class="match-score">${result.match_score}%</div>
+                        <p style="margin-bottom: 20px;">
+                            ${result.full_matches}/${result.total_skills} skills matched
+                        </p>
+                        <div class="result-actions">
+                            <button class="btn-view" onclick="window.open('/results/${result.filename}', '_blank')">
+                                View Report
+                            </button>
+                            <button class="btn-download" onclick="window.location.href='/download/${result.filename}'">
+                                Download
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                }
+            });
+        }
+
+        function resetForm() {
+            location.reload();
+        }
+
+        // Initialize with one job description
+        addJobDescription();
+    </script>
+</body>
+</html>
