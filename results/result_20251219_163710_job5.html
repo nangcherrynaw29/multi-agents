@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Application Optimization Report</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .score-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .score-number {
+            font-size: 4em;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        .score-label {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-box h3 {
+            font-size: 2em;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-box p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .section {
+            margin: 40px 0;
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .job-analysis {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .job-analysis h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .job-analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .job-detail-box {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 3px solid #667eea;
+        }
+
+        .job-detail-box h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .job-detail-box ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .job-detail-box li {
+            padding: 5px 0;
+            color: #555;
+        }
+
+        .job-detail-box li:before {
+            content: "• ";
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        .empty-message {
+            color: #999;
+            font-style: italic;
+            padding: 10px 0;
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 20px 0;
+        }
+
+        .before, .after {
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .before {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+        }
+
+        .after {
+            background: #d4edda;
+            border: 2px solid #28a745;
+        }
+
+        .before h3, .after h3 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .before h3 {
+            color: #856404;
+        }
+
+        .after h3 {
+            color: #155724;
+        }
+
+        .skill-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .skill-list li {
+            padding: 10px;
+            margin: 8px 0;
+            background: white;
+            border-radius: 5px;
+            border-left: 4px solid #28a745;
+        }
+
+        .skill-list.missing li {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .skill-list.partial li {
+            border-left-color: #ffc107;
+            background: #fff3cd;
+        }
+
+        .cover-letter {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            border: 2px solid #dee2e6;
+            margin: 20px 0;
+            white-space: pre-wrap;
+            line-height: 1.8;
+        }
+
+        .interview-questions {
+            margin: 20px 0;
+        }
+
+        .question-item {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .question-item h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin: 5px;
+        }
+
+        .badge-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .badge-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .badge-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .badge-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+
+        .summary-box h2 {
+            margin-bottom: 20px;
+        }
+
+        .summary-item {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .resume-preview {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .job-analysis-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Job Application Optimization Report</h1>
+            <p>Registered Clinical Nurse at Mercy Health Network</p>
+        </div>
+
+        <div class="content">
+            <!-- Job Analysis Section -->
+            <div class="section">
+                <h2 class="section-title">Job Analysis</h2>
+                <div class="job-analysis">
+                    <div style="margin-bottom: 20px;">
+                        <h3>Position Details</h3>
+                        <p><strong>Job Title:</strong> Registered Clinical Nurse</p>
+                        <p><strong>Company:</strong> Mercy Health Network</p>
+                        <p><strong>Seniority Level:</strong> mid</p>
+                    </div>
+
+                    <div class="job-analysis-grid">
+                        <div class="job-detail-box">
+                            <h4>Required Technical Skills</h4>
+                            <ul><li>Administer medications</li><li>Monitor patient health</li><li>Administer treatments</li><li>Maintain medical records</li><li>Knowledge of medical procedures</li><li>Clinical assistance</li></ul>
+                        </div>
+
+                        <div class="job-detail-box">
+                            <h4>Required Soft Skills</h4>
+                            <ul><li>Patient care</li><li>Emotional support</li><li>Collaboration</li></ul>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px;">
+                        <h4 style="color: #667eea; margin-bottom: 10px;">Key Responsibilities</h4>
+                        <ul style="list-style: none; padding: 0;"><li style="padding: 5px 0; color: #555;"><span style="color: #667eea; margin-right: 5px;">•</span>Provide direct patient care</li><li style="padding: 5px 0; color: #555;"><span style="color: #667eea; margin-right: 5px;">•</span>Administer medications</li><li style="padding: 5px 0; color: #555;"><span style="color: #667eea; margin-right: 5px;">•</span>Assist physicians in clinical settings</li><li style="padding: 5px 0; color: #555;"><span style="color: #667eea; margin-right: 5px;">•</span>Monitor patient health</li><li style="padding: 5px 0; color: #555;"><span style="color: #667eea; margin-right: 5px;">•</span>Administer treatments</li><li style="padding: 5px 0; color: #555;"><span style="color: #667eea; margin-right: 5px;">•</span>Maintain medical records</li><li style="padding: 5px 0; color: #555;"><span style="color: #667eea; margin-right: 5px;">•</span>Provide emotional support to patients</li></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Match Score -->
+            <div class="score-card">
+                <div class="score-label">Overall Match Score</div>
+                <div class="score-number">16.7%</div>
+                <div class="score-label">Weighted Score (Full + Partial Matches)</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <h3>0/9</h3>
+                    <p>Full Skill Matches</p>
+                </div>
+                <div class="stat-box">
+                    <h3>3</h3>
+                    <p>Partial Matches</p>
+                </div>
+                <div class="stat-box">
+                    <h3>6</h3>
+                    <p>Skills to Develop</p>
+                </div>
+                <div class="stat-box">
+                    <h3>10</h3>
+                    <p>Interview Questions Ready</p>
+                </div>
+            </div>
+
+            <!-- Skills Analysis -->
+            <div class="section">
+                <h2 class="section-title">Skills Analysis</h2>
+
+                <h3 style="margin: 20px 0;">Skills You Have <span class="badge badge-success">0 Matched</span></h3>
+                <p class="empty-message">Sorry, we couldn't find direct skill matches. Consider highlighting transferable skills and relevant experience.</p>
+
+                <h3 style="margin: 20px 0;">Partial Matches <span class="badge badge-warning">3</span></h3>
+                <ul class="skill-list partial">
+                    <li><strong>Maintain medical records</strong><br><small style="color: #666;">Found 1/3 key terms: maintain</small></li><li><strong>Knowledge of medical procedures</strong><br><small style="color: #666;">Found 1/3 key terms: knowledge</small></li><li><strong>Emotional support</strong><br><small style="color: #666;">Found 1/2 key terms: support</small></li>
+                </ul>
+
+                <h3 style="margin: 20px 0;">Skills to Develop <span class="badge badge-danger">6</span></h3>
+                <ul class="skill-list missing"><li>Administer medications</li><li>Monitor patient health</li><li>Administer treatments</li><li>Clinical assistance</li><li>Patient care</li><li>Collaboration</li></ul>
+            </div>
+
+            <!-- Resume Optimization -->
+            <div class="section">
+                <h2 class="section-title">Resume: Before vs After</h2>
+                <div class="comparison">
+                    <div class="before">
+                        <h3>Original Resume</h3>
+                        <div class="resume-preview">John Doe
+IT & Machine Learning Specialist
+Email: johndoe@email.com
+ | Phone: (555) 123-4567
+Location: Anywhere, USA
+
+Professional Summary
+
+IT professional with experience in machine learning, data analysis, and software development. Familiar with various ML algorithms and tools and able to work on different types of projects. Interested in applying technical knowledge to solve problems and improve systems.
+
+Technical Skills
+
+Programming Languages: Python, Java, SQL
+
+Machine Learning: Supervised and unsupervised learning, basic deep learning
+
+Tools & Frameworks: TensorFlow, PyTorch, Scikit-learn
+
+Data: Data preprocessing, feature engineering, data visualization
+
+IT Skills: System troubleshooting, basic networking, software installation
+
+Other: Git, Linux, cloud basics (AWS)
+
+Work Experience
+
+IT / Machine Learning Engineer
+ABC Tech Solutions — 2021–Present
+
+Worked on machine learning models for different business use cases
+
+Assisted in developing and testing ML pipelines
+
+Analyzed datase...</div>
+                    </div>
+                    <div class="after">
+                        <h3>Optimized Summary</h3>
+                        <p>Compassionate and dedicated Registered Clinical Nurse with experience in providing direct patient care, administering medications, and collaborating effectively within medical teams. Adept at patient assessment, maintaining comprehensive medical records, and offering crucial emotional support. Eager to leverage strong clinical skills and commitment to patient well-being to deliver exceptional care within Mercy Health Network.</p>
+
+                        <h4 style="margin-top: 20px;">Example Optimized Resume:</h4>
+                        <div class="resume-preview" style="max-height: 300px;">John Doe
+Email: johndoe@email.com | Phone: (555) 123-4567 | Location: Anywhere, USA
+
+Professional Summary
+Compassionate and dedicated Registered Clinical Nurse with 4+ years of experience in providing direct patient care, administering medications, and collaborating effectively within medical teams. Adept at patient assessment, maintaining comprehensive medical records, and offering crucial emotional support. Eager to leverage strong clinical skills and commitment to patient well-being to deliver exceptional care within Mercy Health Network.
+
+Skills
+Clinical Skills:
+- Patient Assessment and Monitoring
+- Medication Administration (Oral, IV, IM, SubQ)
+- IV Insertion and Management
+- Wound Care and Dressing Changes
+- Vital Signs Measurement and Interpretation
+- Electronic Health Records (EHR) Documentation
+- Specimen Collection
+- Catheterization and Tube Management
+- Emergency Response and First Aid
+- Post-operative Care
+
+Soft Skills:
+- Patient Education and Counseling
+- Therapeutic Communication
+- Empathy and Compassion
+- Critical Thinking and Problem-Solving
+- Interdisciplinary Team Collaboration
+- Time Management and Prioritization
+- Crisis Intervention
+- Attention to Detail
+
+Work Experience
+
+Registered Clinical Nurse
+St. Jude's Medical Center — Anywhere, USA
+2021 – Present
+- Provide comprehensive direct patient care to a diverse patient population on a busy medical-surgical unit, managing up to 6 patients per shift.
+- Administer medications accurately and safely via various routes, meticulously documenting effects, and monitoring for adverse reactions.
+- Monitor patient health status through regular assessments, interpret vital signs, and promptly escalate significant changes to physicians.
+- Administer treatments including wound care, intravenous fluids, and respiratory therapies, ensuring adherence to established protocols.
+- Maintain precise and confidential electronic medical records (EMR), documenting patient progress, interventions, and care plans.
+- Offer empathetic emotional support and clear patient education to individuals and families, promoting understanding and adherence to care plans.
+- Collaborate effectively with interdisciplinary healthcare teams, including physicians, therapists, and social workers, to optimize patient outcomes.
+
+Staff Nurse
+Community Health Clinic — Anywhere, USA
+2019 – 2021
+- Assisted physicians and senior nurses in clinical settings, performing patient intake, vital signs, and preparing patients for examinations.
+- Provided basic patient care, including hygiene assistance, mobility support, and feeding, ensuring patient comfort and safety.
+- Monitored and documented vital signs, reporting any significant changes or patient concerns to the nursing supervisor.
+- Maintained cleanliness and organization of patient care areas and equipment, ensuring a sterile and safe environment.
+- Offered initial emotional support to patients and families, contributing to a supportive and caring clinic atmosphere.
+
+Education
+
+Bachelor of Science in Nursing (BSN)
+State University — Anywhere, USA
+2015 – 2019
+
+Licenses & Certifications
+
+Registered Nurse (RN) License — State Board of Nursing
+Basic Life Support (BLS) Certification — American Heart Association
+Advanced Cardiovascular Life Support (ACLS) Certification — American Heart Association</div>
+                    </div>
+                </div>
+
+                <h3 style="margin: 30px 0 15px 0;">Skills to Emphasize</h3>
+                <p class="empty-message">Sorry, we couldn't identify specific skills to emphasize. Review your resume for relevant skills that match the job description.</p>
+
+                <h3 style="margin: 30px 0 15px 0;">Suggested Additions</h3>
+                <ul class="skill-list"><li>Obtain a Bachelor of Science in Nursing (BSN) or an Associate Degree in Nursing (ADN) from an accredited program.</li><li>Pass the NCLEX-RN examination to obtain a valid Registered Nurse (RN) license.</li><li>Complete clinical rotations or internships in various specialties (e.g., medical-surgical, critical care, pediatrics) to gain hands-on patient care experience.</li><li>Acquire certifications relevant to nursing, such as Basic Life Support (BLS) and Advanced Cardiovascular Life Support (ACLS).</li><li>Familiarize yourself with Electronic Health Record (EHR) systems commonly used in healthcare settings.</li></ul>
+            </div>
+
+            <!-- Cover Letter -->
+            <div class="section">
+                <h2 class="section-title">Cover Letter</h2>
+                <div style="text-align: center; margin: 20px 0;">
+                    <span class="badge badge-info">395 words</span>
+                    <span class="badge badge-info">Tone: professional/enthusiastic/unconventional</span>
+                </div>
+                <div class="cover-letter">Dear Mercy Health Network Hiring Team,
+
+I am writing to express my profound enthusiasm for opportunities within Mercy Health Network, particularly drawn to your commitment to exceptional patient care. While my professional journey has primarily been in IT and Machine Learning, I am deeply passionate about applying my analytical and problem-solving abilities to a field as critical and impactful as healthcare. I believe my unique skill set offers a fresh perspective on supporting clinical operations and contributing to a highly effective patient care environment.
+
+My experience as an IT/Machine Learning Engineer has cultivated strong proficiencies directly relevant to the meticulous demands of a clinical setting. I have extensive experience in **monitoring systems, analyzing datasets, and performing data cleaning tasks**, which directly translates to the crucial responsibility of 'monitoring patient health' and 'maintaining medical records' with accuracy and integrity. My background has instilled a rigorous approach to data management and identifying anomalies, skills vital for ensuring robust patient information and operational efficiency.
+
+Furthermore, my work has consistently involved **collaborating with team members on complex software and IT-related issues**, developing solutions, and ensuring smooth system functionality. This mirrors the essential 'collaboration' and teamwork required to assist physicians and provide holistic patient support. My 'system troubleshooting' expertise further underscores my ability to identify problems and implement effective resolutions, a mindset I am eager to apply to the challenges and dynamic needs within a clinical team.
+
+I am a highly adaptable and proactive learner, as demonstrated by my continuous acquisition of new technical skills and my ability to work independently or in a team. I am genuinely interested in exploring how my distinct blend of technical acuity, problem-solving prowess, and a steadfast dedication to improving systems can contribute to Mercy Health Network's mission. I am committed to leveraging my foundational skills in a new capacity and embracing the specific learning required to support your esteemed medical professionals and the broader patient care initiatives.
+
+Thank you for considering my application. I am eager to discuss how my unconventional background and strong desire to contribute can benefit Mercy Health Network. I look forward to the opportunity to connect.</div>
+            </div>
+
+            <!-- Interview Preparation -->
+            <div class="section">
+                <h2 class="section-title">Interview Preparation</h2>
+                <p style="margin-bottom: 20px;">We've prepared 10 interview questions with suggested answers based on your experience.</p>
+
+                <h3 style="margin: 30px 0 15px 0;">Technical Questions <span class="badge badge-info">3</span></h3>
+                <div class="question-item">
+                    <h4>Q1: Describe your experience with direct patient care, including administering medications and treatments.</h4>
+                    <p><strong>Suggested Answer:</strong> My professional experience has been primarily in IT and machine learning, so I do not have direct clinical experience in administering medications or treatments to patients. However, my roles have required meticulous attention to detail, adherence to strict protocols, and precise execution in managing IT systems and data. I am a very quick and dedicated learner, as evidenced by my ability to master various programming languages and complex ML frameworks. I am actively researching nursing best practices and am eager to undergo the necessary training and certifications to competently perform these critical duties.</p>
+                    <p style="margin-top: 10px;"><strong>Key Points:</strong></p>
+                    <ul><li>Acknowledge lack of direct experience</li><li>Highlight transferable skills like attention to detail and protocol adherence</li><li>Emphasize strong learning ability and eagerness to acquire new skills</li></ul>
+                </div><div class="question-item">
+                    <h4>Q2: How do you approach monitoring patient health, assessing symptoms, and recognizing critical changes?</h4>
+                    <p><strong>Suggested Answer:</strong> While I haven't monitored patient health directly, my work in machine learning involved continuous monitoring of system performance, data integrity, and model outputs, where identifying anomalies or critical changes quickly was paramount. I am skilled in data analysis, pattern recognition, and systematic troubleshooting, which I believe are foundational skills for observational assessment. I understand that clinical assessment requires specific medical knowledge and training, which I am committed to acquiring. My analytical mindset would drive me to diligently observe, document, and learn from experienced nurses to develop this crucial skill.</p>
+                    <p style="margin-top: 10px;"><strong>Key Points:</strong></p>
+                    <ul><li>Relate IT system monitoring to patient health monitoring conceptually</li><li>Emphasize analytical skills, data analysis, and pattern recognition</li><li>Acknowledge the need for specific medical knowledge and commitment to learning</li></ul>
+                </div><div class="question-item">
+                    <h4>Q3: Can you explain your familiarity with maintaining detailed medical records in a clinical setting?</h4>
+                    <p><strong>Suggested Answer:</strong> I do not have direct experience with medical records systems like EHRs. However, in my IT roles, I was responsible for maintaining comprehensive documentation of processes, system configurations, and technical steps, as well as managing and cleaning complex datasets. This required a high level of accuracy, organization, and understanding of data integrity and confidentiality. I am proficient in various software applications and can quickly adapt to new data management systems. I understand the critical importance of accurate medical record-keeping for patient safety and continuity of care and am confident in my ability to master these systems efficiently.</p>
+                    <p style="margin-top: 10px;"><strong>Key Points:</strong></p>
+                    <ul><li>No direct EHR experience, but strong general documentation and data management skills</li><li>Highlight accuracy, organization, and understanding of data integrity/confidentiality</li><li>Emphasize quick adaptation to new software and awareness of medical record importance</li></ul>
+                </div>
+
+                <h3 style="margin: 30px 0 15px 0;">Behavioral Questions <span class="badge badge-info">4</span></h3>
+                <div class="question-item">
+                    <h4>Q1: Tell me about a time you had to learn a completely new and complex skill or technology quickly. How did you approach it?</h4>
+                    <p><strong>Suggested Answer:</strong> At ABC Tech Solutions, I was tasked with working on machine learning models for different business use cases, which often required learning new algorithms and frameworks like TensorFlow and PyTorch rapidly. For one project, we needed to implement a specific type of neural network for image classification that I had only experimented with briefly. My approach was to first break down the problem, then deep-dive into documentation, online courses, and academic papers to understand the theoretical underpinnings. I then built small, isolated prototypes to test specific components, iteratively learning and integrating them. This allowed me to contribute effectively to the development and testing of the ML pipeline within a tight deadline.</p>
+                    <p style="margin-top: 10px;"><strong>Key Points:</strong></p>
+                    <ul><li>Provide a specific example from ML work (e.g., neural networks)</li><li>Detail the systematic approach: breaking down, research, prototyping, iterative learning</li><li>Emphasize quick adaptation and effective contribution under pressure</li></ul>
+                </div><div class="question-item">
+                    <h4>Q2: Describe a situation where you had to provide support or assistance to an individual who was in distress or experiencing a problem they couldn't solve.</h4>
+                    <p><strong>Suggested Answer:</strong> As an IT Support at XYZ Services, I frequently assisted internal users who were distressed by technical problems that hindered their work, such as system crashes or software issues. For instance, a user once lost critical data due to a software malfunction and was very upset. My role involved calmly listening to their concerns, diagnosing the problem systematically, and then providing a clear, step-by-step solution. Even when I couldn't immediately resolve an issue, I would clearly communicate the next steps, provide temporary workarounds if possible, and reassure them that I was actively working on it. This required empathy, clear communication, and problem-solving under pressure, similar to how I imagine patient interactions might be.</p>
+                    <p style="margin-top: 10px;"><strong>Key Points:</strong></p>
+                    <ul><li>Use IT support experience as an example (e.g., helping distressed user with data loss)</li><li>Highlight actions: calm listening, systematic diagnosis, clear communication, reassurance</li><li>Draw parallels to the empathetic and problem-solving nature of patient care</li></ul>
+                </div><div class="question-item">
+                    <h4>Q3: How do you ensure accuracy and attention to detail, especially when working with sensitive information or critical systems?</h4>
+                    <p><strong>Suggested Answer:</strong> In my roles at ABC Tech Solutions and XYZ Services, I consistently dealt with sensitive data and critical systems where errors could have significant business impacts. For instance, when analyzing datasets and performing data cleaning tasks for ML models, I implemented rigorous data validation checks and often double-checked my scripts and outputs before deployment. For system maintenance and troubleshooting, I followed documented procedures meticulously and kept detailed logs of changes. My philosophy is to assume nothing and verify everything, using systematic checks and peer reviews when appropriate, to ensure precision and prevent errors.</p>
+                    <p style="margin-top: 10px;"><strong>Key Points:</strong></p>
+                    <ul><li>Cite examples from data analysis and system maintenance (data cleaning, troubleshooting)</li><li>Describe methods: rigorous validation, meticulous procedures, detailed logging, verification</li><li>Emphasize commitment to precision, error prevention, and adherence to protocols</li></ul>
+                </div><div class="question-item">
+                    <h4>Q4: Give an example of a time you collaborated effectively with a diverse team to achieve a common goal.</h4>
+                    <p><strong>Suggested Answer:</strong> At ABC Tech Solutions, I collaborated with a team comprising software developers, data scientists, and business stakeholders on developing an ML pipeline. My role involved assisting in pipeline development and testing, and also helping maintain systems. This required constant communication and understanding different perspectives. For example, during the integration phase, developers needed specific data formats, while business stakeholders had evolving requirements. I acted as a bridge, ensuring clear communication, troubleshooting integration issues, and adapting my data analysis and system maintenance tasks to support the collective goal of delivering a robust and efficient ML solution.</p>
+                    <p style="margin-top: 10px;"><strong>Key Points:</strong></p>
+                    <ul><li>Describe collaboration on an ML pipeline project with diverse team members</li><li>Highlight actions: communication, troubleshooting integration issues, adapting to different needs</li><li>Emphasize contributing to a collective goal and effective cross-functional teamwork</li></ul>
+                </div>
+
+                <h3 style="margin: 30px 0 15px 0;">Role-Specific Questions <span class="badge badge-info">3</span></h3>
+                <div class="question-item">
+                    <h4>Q1: Your resume primarily details experience in IT and Machine Learning. Could you explain what motivated your interest in becoming a Registered Clinical Nurse at Mercy Health Network?</h4>
+                    <p><strong>Suggested Answer:</strong> While my professional background is in IT and Machine Learning, my motivation to become a Registered Clinical Nurse stems from a strong desire to directly impact human well-being and provide compassionate care. My experience in IT support showed me the satisfaction of helping individuals overcome immediate problems, but I've increasingly felt a pull towards a career where I can contribute to fundamental health and recovery. I've been researching the nursing profession extensively, and the values of patient care, emotional support, and collaborative problem-solving deeply resonate with my personal goals. Mercy Health Network's commitment to patient-centered care particularly appeals to me as an environment where I can fulfill this passion.</p>
+                    <p style="margin-top: 10px;"><strong>Key Points:</strong></p>
+                    <ul><li>Acknowledge IT background and express clear, strong motivation for direct patient care</li><li>Connect past satisfaction in helping others (IT support) to a desire for health contribution</li><li>Mention research into nursing and alignment with personal values, specifically referencing Mercy Health Network</li></ul>
+                </div><div class="question-item">
+                    <h4>Q2: What specific steps have you taken or are you currently taking to acquire the necessary clinical skills, knowledge, and certifications required for a Registered Clinical Nurse position?</h4>
+                    <p><strong>Suggested Answer:</strong> I understand that a career transition to nursing requires significant commitment and specific qualifications. While my current resume doesn't reflect these, I have begun exploring accredited nursing programs to obtain either a BSN or ADN, which I recognize as foundational. I've also researched the NCLEX-RN examination requirements and relevant certifications like BLS and ACLS. I am actively engaging with online resources and virtual communities to understand clinical practices and healthcare environments. I am prepared to dedicate myself fully to formal education and hands-on clinical training to gain the required competencies and licensure, recognizing this is a long-term commitment.</p>
+                    <p style="margin-top: 10px;"><strong>Key Points:</strong></p>
+                    <ul><li>Clearly state planned actions: exploring BSN/ADN programs, researching NCLEX-RN, BLS, ACLS</li><li>Mention active engagement with online resources/communities for clinical understanding</li><li>Emphasize full dedication to formal education and hands-on training as a long-term commitment</li></ul>
+                </div><div class="question-item">
+                    <h4>Q3: How do you believe your background in IT and data analysis could uniquely benefit you in a nursing role, particularly concerning patient data or system improvements?</h4>
+                    <p><strong>Suggested Answer:</strong> My IT and data analysis background provides a unique perspective that I believe could be beneficial in a nursing role. My experience with data preprocessing, feature engineering, and understanding complex systems could lead to a stronger grasp of patient data trends, potentially assisting in early identification of patterns in health changes or understanding outcomes more analytically. I'm adept at system troubleshooting, which might translate to quickly understanding and navigating Electronic Health Records (EHR) systems or other medical technologies. My problem-solving skills, honed in complex IT environments, could also contribute to critical thinking in clinical scenarios. While I understand direct clinical skills are primary, I believe my technical acumen could support efficiency, data interpretation, and an innovative approach to workflow within a nursing team.</p>
+                    <p style="margin-top: 10px;"><strong>Key Points:</strong></p>
+                    <ul><li>Articulate unique perspective from IT/data analysis</li><li>Suggest application of data skills to patient data trends and pattern identification</li><li>Connect system troubleshooting to navigating EHRs and medical technologies efficiently</li><li>Position problem-solving as a contributor to clinical critical thinking and innovation</li></ul>
+                </div>
+
+                <h3 style="margin: 30px 0 15px 0;">Questions to Ask the Interviewer <span class="badge badge-success">4</span></h3>
+                <ul class="skill-list"><li>What are the biggest challenges new Registered Clinical Nurses typically face in their first year at Mercy Health Network, and what support systems are in place to help them succeed?</li><li>Given my unique background in IT and machine learning, what opportunities might there be to leverage those skills within the healthcare setting, perhaps in process improvement or data initiatives, once I have established my nursing competencies?</li><li>Could you describe the typical career progression for a Registered Clinical Nurse within Mercy Health Network, and what continuous learning and development opportunities are available?</li><li>What is the typical nurse-to-patient ratio on the unit I would be working on, and how does the team collaborate to manage workload effectively?</li></ul>
+
+                <h3 style="margin: 30px 0 15px 0;">Key Strengths to Emphasize <span class="badge badge-success">5</span></h3>
+                <ul class="skill-list"><li>Strong problem-solving and analytical skills: Evidenced by 'Worked on machine learning models,' 'Analyzed datasets,' 'System troubleshooting,' 'Good problem-solving skills.' This is directly transferable to critical thinking in clinical scenarios.</li><li>Adept at learning new complex technologies and skills quickly: Evidenced by mastering 'Python, Java, SQL,' 'TensorFlow, PyTorch, Scikit-learn,' 'Supervised and unsupervised learning, basic deep learning,' 'Willing to learn new technologies.' This demonstrates capability for rigorous nursing education and training.</li><li>Effective collaboration and teamwork: Evidenced by 'Collaborated with team members on software and IT-related issues,' 'Able to work independently or in a team.' Essential for functioning within an interdisciplinary healthcare team.</li><li>Attention to detail and systematic approach: Evidenced by 'Performed data cleaning tasks,' 'Documented processes and technical steps,' 'Helped maintain systems.' Critical for patient safety, accurate medication administration, and meticulous record-keeping.</li><li>Providing support and assistance to individuals: Evidenced by 'Provided IT support for internal users.' This shows a foundational service orientation and empathy, transferable to patient interaction.</li></ul>
+            </div>
+
+            <!-- Summary -->
+            <div class="summary-box">
+                <h2>Summary: Value Delivered</h2>
+                <div class="summary-item">
+                    <strong>Match Score:</strong> 16.7% (weighted)
+                </div>
+                <div class="summary-item">
+                    <strong>Resume:</strong> Optimized with 5 improvements
+                </div>
+                <div class="summary-item">
+                    <strong>Cover Letter:</strong> 395-word personalized letter created
+                </div>
+                <div class="summary-item">
+                    <strong>Interview Prep:</strong> 10 questions prepared with answers
+                </div>
+                <div class="summary-item">
+                    <strong>Status:</strong> READY TO SUBMIT
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
